@@ -1,640 +1,1288 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f2">
-  <title>Bedshake — Vibration G-code generator</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #17231d;
-      --muted: #748078;
-      --line: #e4e9e3;
-      --paper: #fff;
-      --canvas: #f5f6f2;
-      --green: #245c3e;
-      --lime: #d7f274;
-      --soft-green: #eef4e9;
-      --orange: #a25429;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f2" />
+    <meta
+      name="description"
+      content="Create a timed, customizable bed-vibration G-code file for supported 3D printers. Runs locally in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Bedshake — 3D Printer Vibration G-code Generator"
+    />
+    <meta
+      property="og:description"
+      content="Create a timed bed-vibration G-code file for supported 3D printers."
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Bedshake — 3D Printer Vibration G-code Generator</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Bedshake",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "description": "Create a timed bed-vibration G-code file for supported 3D printers. Runs locally in your browser."
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17231d;
+        --muted: #748078;
+        --line: #e4e9e3;
+        --paper: #fff;
+        --canvas: #f5f6f2;
+        --green: #245c3e;
+        --lime: #d7f274;
+        --soft-green: #eef4e9;
+        --orange: #a25429;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
 
-    * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
 
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: var(--canvas);
-      font-size: 14px;
-      line-height: 1.5;
-    }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 1.5;
+      }
 
-    button, input, select { font: inherit; }
-    button { cursor: pointer; }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
 
-    .topbar {
-      height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 5.2vw;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255,255,255,.72);
-    }
+      .topbar {
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5.2vw;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.72);
+      }
 
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.035em; font-size: 17px; }
-    .brand-mark {
-      display: grid;
-      place-items: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      color: var(--lime);
-      background: var(--green);
-    }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-weight: 750;
+        letter-spacing: -0.035em;
+        font-size: 17px;
+      }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        color: var(--lime);
+        background: var(--green);
+      }
 
-    .top-note { color: var(--muted); font-size: 12px; }
-    main { max-width: 1180px; margin: 0 auto; padding: 48px 28px 56px; }
-    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 8px 0 7px; font-size: clamp(30px, 4vw, 43px); letter-spacing: -.055em; line-height: 1.1; }
-    .intro { max-width: 600px; margin: 0; color: var(--muted); font-size: 15px; }
-    .hero { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 32px; }
-    .hero-art { width: min(310px, 33vw); flex: 0 0 auto; }
+      .top-note {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 48px 28px 56px;
+      }
+      .eyebrow {
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 8px 0 7px;
+        font-size: clamp(30px, 4vw, 43px);
+        letter-spacing: -0.055em;
+        line-height: 1.1;
+      }
+      .intro {
+        max-width: 600px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 30px;
+        margin-bottom: 32px;
+      }
+      .hero-art {
+        width: min(310px, 33vw);
+        flex: 0 0 auto;
+      }
 
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); gap: 18px; align-items: start; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 8px 28px rgba(30, 48, 36, .035); }
-    .form-card { padding: 24px; }
-    .card-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
-    h2 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
-    .section-note { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .badge { padding: 5px 9px; color: var(--green); background: var(--soft-green); border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        box-shadow: 0 8px 28px rgba(30, 48, 36, 0.035);
+      }
+      .form-card {
+        padding: 24px;
+      }
+      .card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 22px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: -0.025em;
+      }
+      .section-note {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .badge {
+        padding: 5px 9px;
+        color: var(--green);
+        background: var(--soft-green);
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
 
-    .field { margin-bottom: 21px; }
-    .field-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-    label, .field-label { font-weight: 650; font-size: 12px; }
-    .field-value { color: var(--green); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
-    .help { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
-    input[type="range"] { width: 100%; accent-color: var(--green); }
-    input[type="number"], select {
-      width: 100%;
-      height: 40px;
-      padding: 0 11px;
-      color: var(--ink);
-      background: #fff;
-      border: 1px solid #dfe5df;
-      border-radius: 8px;
-      outline: none;
-    }
-    input[type="number"]:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(36,92,62,.1); }
-    .range-labels { display: flex; justify-content: space-between; color: #929b94; font-size: 10px; }
-    .duration-row { display: grid; grid-template-columns: 1fr 112px; gap: 14px; align-items: center; }
-    .duration-buttons { display: flex; gap: 7px; margin-top: 9px; }
-    .quick-time { padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; color: #59645d; background: #fff; font-size: 11px; }
-    .quick-time:hover { color: var(--green); border-color: #9eb4a3; }
-    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .preset-field { margin-bottom: 20px; }
-    .toggle-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfa; }
-    .toggle-row input { margin: 3px 0 0; accent-color: var(--green); }
-    .toggle-row[hidden] { display: none; }
-    .toggle-copy strong { display: block; font-size: 12px; }
-    .toggle-copy span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+      .field {
+        margin-bottom: 18px;
+      }
+      .field-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      label,
+      .field-label {
+        font-weight: 650;
+        font-size: 12px;
+      }
+      .field-value {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+      .help {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--green);
+      }
+      input[type="number"],
+      select {
+        width: 100%;
+        height: 40px;
+        padding: 0 11px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #dfe5df;
+        border-radius: 8px;
+        outline: none;
+      }
+      input[type="number"]:focus,
+      select:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(36, 92, 62, 0.1);
+      }
+      .range-labels {
+        display: flex;
+        justify-content: space-between;
+        color: #929b94;
+        font-size: 10px;
+      }
+      .duration-control {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 88px;
+        gap: 14px;
+        align-items: center;
+      }
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .preset-field {
+        margin-bottom: 20px;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fbfcfa;
+      }
+      .toggle-row input {
+        margin: 3px 0 0;
+        accent-color: var(--green);
+      }
+      .toggle-row[hidden] {
+        display: none;
+      }
+      .toggle-copy strong {
+        display: block;
+        font-size: 12px;
+      }
+      .toggle-copy span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+      }
 
-    .right-column { display: grid; gap: 16px; }
-    .summary-card { padding: 22px; }
-    .summary-title { display: flex; justify-content: space-between; align-items: center; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-    .stat { padding: 12px; background: #f7f9f6; border-radius: 9px; }
-    .stat-label { color: var(--muted); font-size: 10px; }
-    .stat-value { margin-top: 3px; font-size: 18px; font-weight: 750; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-    .summary-foot { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
-    .safety { display: flex; gap: 10px; margin-top: 16px; padding: 12px; border: 1px solid #f0dfc8; border-radius: 9px; background: #fffaf3; color: #76563a; font-size: 11px; }
-    .safety strong { color: #6f4426; }
-    .health-card { padding: 20px 22px; }
-    .health-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .health-status { padding: 5px 9px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-    .health-status.cautious { color: #245c3e; background: #eaf3e9; }
-    .health-status.elevated { color: #845617; background: #fff2d6; }
-    .health-status.high { color: #9c3d2c; background: #ffebe6; }
-    .health-copy { margin: 12px 0 0; color: #59645d; font-size: 12px; }
-    .health-list { display: grid; gap: 7px; margin: 12px 0 0; padding-left: 17px; color: #59645d; font-size: 11px; }
-    .health-foot { margin: 14px 0 0; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+      .right-column {
+        display: grid;
+        gap: 16px;
+      }
+      .summary-card {
+        padding: 22px;
+      }
+      .summary-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .runtime {
+        margin: 16px 0 0;
+        font-size: 14px;
+      }
+      .runtime strong {
+        color: var(--green);
+        font-size: 19px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .stat {
+        padding: 12px;
+        background: #f7f9f6;
+        border-radius: 9px;
+      }
+      .stat-label {
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .stat-value {
+        margin-top: 3px;
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+      }
+      .safety {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 12px;
+        border: 1px solid #f0dfc8;
+        border-radius: 9px;
+        background: #fffaf3;
+        color: #76563a;
+        font-size: 11px;
+      }
+      .safety strong {
+        color: #6f4426;
+      }
+      .health-status {
+        padding: 5px 9px;
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .health-status.cautious {
+        color: #245c3e;
+        background: #eaf3e9;
+      }
+      .health-status.elevated {
+        color: #845617;
+        background: #fff2d6;
+      }
+      .health-status.high {
+        color: #9c3d2c;
+        background: #ffebe6;
+      }
+      .motion-check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      .health-list {
+        display: grid;
+        gap: 5px;
+        margin: 8px 0 0;
+        padding-left: 17px;
+        color: #76563a;
+        font-size: 11px;
+      }
+      .profile-warning {
+        margin: 12px 0 0;
+        color: #9c3d2c;
+        font-size: 12px;
+      }
 
-    .preview-card { overflow: hidden; }
-    .preview-head { display: flex; justify-content: space-between; align-items: center; padding: 17px 19px; border-bottom: 1px solid var(--line); }
-    .preview-body { min-height: 185px; max-height: 255px; overflow: auto; padding: 15px 19px; color: #d8e6d8; background: #18251e; font: 11px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
-    .preview-body .comment { color: #81958a; }
-    .preview-foot { display: flex; justify-content: space-between; padding: 10px 19px; color: var(--muted); font-size: 11px; }
-    .download {
-      width: 100%;
-      height: 47px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 9px;
-      margin-top: 15px;
-      color: #f5f9ec;
-      background: var(--green);
-      border: 0;
-      border-radius: 9px;
-      font-weight: 750;
-      transition: background .15s, transform .15s;
-    }
-    .download:hover { background: #1b4b31; transform: translateY(-1px); }
-    .download:active { transform: translateY(0); }
-    .download:disabled, .download:disabled:hover { color: #eef0ed; background: #98a39a; cursor: not-allowed; transform: none; }
-    .download svg { width: 17px; height: 17px; }
-    .disclaimer { margin: 10px 0 0; color: var(--muted); font-size: 10px; text-align: center; }
-    .footer { margin-top: 23px; color: #8a948d; font-size: 10px; text-align: center; }
+      .preview-card {
+        overflow: hidden;
+      }
+      .advanced {
+        margin-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .advanced > summary {
+        padding: 13px 0 2px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .advanced .field:first-of-type {
+        margin-top: 15px;
+      }
+      .preview-details > summary {
+        padding: 14px 19px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .preview-details[hidden] {
+        display: none;
+      }
+      .preview-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 17px 19px;
+        border-bottom: 1px solid var(--line);
+      }
+      .preview-body {
+        min-height: 185px;
+        max-height: 255px;
+        overflow: auto;
+        padding: 15px 19px;
+        color: #d8e6d8;
+        background: #18251e;
+        font:
+          11px/1.8 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        white-space: pre;
+      }
+      .preview-foot {
+        padding: 10px 19px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .download {
+        width: 100%;
+        height: 47px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        margin-top: 15px;
+        color: #f5f9ec;
+        background: var(--green);
+        border: 0;
+        border-radius: 9px;
+        font-weight: 750;
+        transition:
+          background 0.15s,
+          transform 0.15s;
+      }
+      .download:hover {
+        background: #1b4b31;
+        transform: translateY(-1px);
+      }
+      .download:active {
+        transform: translateY(0);
+      }
+      .download:disabled,
+      .download:disabled:hover {
+        color: #eef0ed;
+        background: #98a39a;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .download svg {
+        width: 17px;
+        height: 17px;
+      }
+      .disclaimer {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 10px;
+        text-align: center;
+      }
+      .footer {
+        margin-top: 23px;
+        color: #8a948d;
+        font-size: 10px;
+        text-align: center;
+      }
 
-    @media (max-width: 800px) {
-      main { padding: 35px 18px 40px; }
-      .hero-art { width: 210px; }
-      .workspace { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 560px) {
-      .topbar { height: 58px; padding: 0 18px; }
-      .top-note { max-width: 135px; text-align: right; line-height: 1.3; }
-      .hero { margin-bottom: 24px; }
-      .hero-art { display: none; }
-      .form-card { padding: 19px; }
-      .duration-row { grid-template-columns: 1fr 88px; }
-      .field-grid { gap: 10px; }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 8.5c2.2-2.1 3.8 2.1 6 0s3.8-2.1 6 0 3.8 2.1 4 0M4 14c2.2-2.1 3.8 2.1 6 0s3.8-2.1 6 0 3.8 2.1 4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </span>
-      Bedshake
-    </div>
-    <div class="top-note">Offline tool · G-code stays on your device</div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Printer utility / 01</div>
-        <h1>Give your bed<br>some good shakes.</h1>
-        <p class="intro">Tune a vibration run, preview the G-code, then save it as a file for your printer. Built for the Bambu Lab A1 Mini.</p>
+      @media (max-width: 800px) {
+        main {
+          padding: 35px 18px 40px;
+        }
+        .hero-art {
+          width: 210px;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .topbar {
+          height: 58px;
+          padding: 0 18px;
+        }
+        .top-note {
+          max-width: 135px;
+          text-align: right;
+          line-height: 1.3;
+        }
+        .hero {
+          margin-bottom: 24px;
+        }
+        .hero-art {
+          display: none;
+        }
+        .form-card {
+          padding: 19px;
+        }
+        .field-grid {
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4 8.5c2.2-2.1 3.8 2.1 6 0s3.8-2.1 6 0 3.8 2.1 4 0M4 14c2.2-2.1 3.8 2.1 6 0s3.8-2.1 6 0 3.8 2.1 4 0"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        Bedshake
       </div>
-      <svg class="hero-art" viewBox="0 0 320 205" role="img" aria-label="Illustration of a 3D printer with its bed vibrating side to side">
-        <defs>
-          <linearGradient id="bed" x1="0" x2="1"><stop stop-color="#d8f274"/><stop offset="1" stop-color="#b5d75b"/></linearGradient>
-        </defs>
-        <path d="M56 34h208v132H56z" fill="#e9eee7" stroke="#bcc8bc" stroke-width="3" rx="8"/>
-        <path d="M73 49h174v96H73z" fill="#f8faf6" stroke="#d7dfd6" stroke-width="2"/>
-        <path d="M83 146h154v12H83z" fill="#c6d1c5"/>
-        <path d="M93 112h134v20H93z" fill="url(#bed)" stroke="#97b344" stroke-width="2"/>
-        <path d="M104 108h112" stroke="#84977f" stroke-width="4" stroke-linecap="round"/>
-        <path d="M149 49v30M112 79h84" stroke="#506758" stroke-width="5" stroke-linecap="round"/>
-        <rect x="144" y="71" width="31" height="23" rx="5" fill="#245c3e"/>
-        <path d="M153 94h13l-6.5 10z" fill="#17231d"/>
-        <path d="M92 166h157" stroke="#245c3e" stroke-width="5" stroke-linecap="round"/>
-        <path d="M93 181h36M210 181h36" stroke="#a8b4a8" stroke-width="4" stroke-linecap="round"/>
-        <path d="M86 122H67m0 0 6-6m-6 6 6 6M234 122h19m0 0-6-6m6 6-6 6" fill="none" stroke="#6c8c42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="266" cy="50" r="20" fill="#d7f274"/>
-        <path d="M256 50h20m-10-10v20" stroke="#245c3e" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M40 166h240" stroke="#d8dfd7" stroke-width="2"/>
-      </svg>
-    </section>
+      <div class="top-note">Offline tool · G-code stays on your device</div>
+    </header>
 
-    <div class="workspace">
-      <section class="card form-card" aria-labelledby="settings-heading">
-        <div class="card-heading">
-          <div>
-            <h2 id="settings-heading">Vibration settings</h2>
-            <p class="section-note">Adjust the motion and run time.</p>
-          </div>
-          <span class="badge">A1 Mini profile</span>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">3D printer utility</div>
+          <h1>Bedshake</h1>
+          <p class="intro">
+            Create a timed bed-vibration G-code file for supported 3D printers.
+          </p>
         </div>
-
-        <div class="preset-field">
-          <div class="field-top">
-            <label for="preset">Preset starting point</label>
-            <span class="field-value">Editable</span>
-          </div>
-          <select id="preset">
-            <option value="custom">Custom settings</option>
-            <option value="plaster">Plaster settling · gentle</option>
-            <option value="gentle">Short gentle test</option>
-            <option value="light">Light material settling</option>
-          </select>
-          <p class="help">Presets are cautious examples, not material-specific recipes or printer-validated profiles.</p>
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="duration">Run duration</label>
-            <span class="field-value" id="duration-value">10 min</span>
-          </div>
-          <div class="duration-row">
-            <div>
-              <input id="duration" type="range" min="1" max="240" step="1" value="10" aria-label="Run duration in minutes">
-              <div class="range-labels"><span>1 min</span><span id="duration-max-label">4 hours max</span></div>
-            </div>
-            <input id="duration-number" type="number" min="1" max="240" step="1" value="10" aria-label="Duration in minutes">
-          </div>
-          <div class="duration-buttons">
-            <button type="button" class="quick-time" data-minutes="10">10 min</button>
-            <button type="button" class="quick-time" data-minutes="30">30 min</button>
-            <button type="button" class="quick-time" data-minutes="60">1 hour</button>
-          </div>
-          <p class="help">Every job has a finite end. You can also stop the printer early at any time.</p>
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="amplitude">Bed travel from center</label>
-            <span class="field-value" id="amplitude-value">±0.6 mm</span>
-          </div>
-          <input id="amplitude" type="range" min="0.1" max="2" step="0.1" value="0.6">
-          <div class="range-labels"><span>±0.1 mm</span><span>±2.0 mm</span></div>
-          <p class="help">Peak movement in each direction; total travel is twice this value.</p>
-        </div>
-
-        <div class="field-grid">
-          <div class="field">
-            <div class="field-top"><label for="feedrate">Move speed</label><span class="field-value" id="feedrate-value">6,000</span></div>
-            <input id="feedrate" type="range" min="1200" max="12000" step="300" value="6000">
-            <div class="range-labels"><span>1,200</span><span>12,000 mm/min</span></div>
-          </div>
-          <div class="field">
-            <div class="field-top"><label for="acceleration">Acceleration</label><span class="field-value" id="acceleration-value">3,200</span></div>
-            <input id="acceleration" type="range" min="500" max="6000" step="100" value="3200">
-            <div class="range-labels"><span>500</span><span>6,000 mm/s²</span></div>
-          </div>
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="pause">Pause between shakes</label>
-            <span class="field-value" id="pause-value">55 ms</span>
-          </div>
-          <input id="pause" type="range" min="0" max="250" step="5" value="55">
-          <div class="range-labels"><span>0 ms</span><span>250 ms</span></div>
-          <p class="help">A short dwell helps keep each movement distinct and limits command buffering.</p>
-        </div>
-
-        <div class="toggle-row">
-          <span aria-hidden="true">✓</span>
-          <span class="toggle-copy">
-            <strong>Head clearance is built in</strong>
-            <span>The file homes, moves near the top-left (Z175, X5), and keeps the bed at Y90 so it can vibrate both ways.</span>
-          </span>
-        </div>
+        <svg
+          class="hero-art"
+          viewBox="0 0 320 205"
+          role="img"
+          aria-label="Illustration of a 3D printer with its bed vibrating side to side"
+        >
+          <defs>
+            <linearGradient id="bed" x1="0" x2="1">
+              <stop stop-color="#d8f274" />
+              <stop offset="1" stop-color="#b5d75b" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M56 34h208v132H56z"
+            fill="#e9eee7"
+            stroke="#bcc8bc"
+            stroke-width="3"
+            rx="8"
+          />
+          <path
+            d="M73 49h174v96H73z"
+            fill="#f8faf6"
+            stroke="#d7dfd6"
+            stroke-width="2"
+          />
+          <path d="M83 146h154v12H83z" fill="#c6d1c5" />
+          <path
+            d="M93 112h134v20H93z"
+            fill="url(#bed)"
+            stroke="#97b344"
+            stroke-width="2"
+          />
+          <path
+            d="M104 108h112"
+            stroke="#84977f"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M149 49v30M112 79h84"
+            stroke="#506758"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <rect x="144" y="71" width="31" height="23" rx="5" fill="#245c3e" />
+          <path d="M153 94h13l-6.5 10z" fill="#17231d" />
+          <path
+            d="M92 166h157"
+            stroke="#245c3e"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <path
+            d="M93 181h36M210 181h36"
+            stroke="#a8b4a8"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M86 122H67m0 0 6-6m-6 6 6 6M234 122h19m0 0-6-6m6 6-6 6"
+            fill="none"
+            stroke="#6c8c42"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="266" cy="50" r="20" fill="#d7f274" />
+          <path
+            d="M256 50h20m-10-10v20"
+            stroke="#245c3e"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <path d="M40 166h240" stroke="#d8dfd7" stroke-width="2" />
+        </svg>
       </section>
 
-      <aside class="right-column">
-        <section class="card summary-card">
-          <div class="summary-title">
+      <div class="workspace">
+        <section class="card form-card" aria-labelledby="settings-heading">
+          <div class="card-heading">
             <div>
+              <h2 id="settings-heading">Vibration settings</h2>
+              <p class="section-note">
+                Choose your printer and set a run time.
+              </p>
+            </div>
+            <span class="badge" id="printer-badge">A1 Mini profile</span>
+          </div>
+
+          <div class="preset-field">
+            <div class="field-top">
+              <label for="printer">Printer model</label>
+            </div>
+            <select id="printer">
+              <option value="a1-mini">Bambu Lab A1 Mini</option>
+              <option value="a1">Bambu Lab A1</option>
+              <option value="p1s">Bambu Lab P1S — in developement</option>
+              <option value="prusa">Prusa — in developement</option>
+              <option value="ender-3">Ender 3 — in developement</option>
+            </select>
+            <p
+              class="profile-warning"
+              id="profile-warning"
+              role="status"
+              hidden
+            ></p>
+          </div>
+
+          <div class="preset-field">
+            <div class="field-top">
+              <label for="preset">Starting settings</label>
+            </div>
+            <select id="preset">
+              <option value="custom">Custom settings</option>
+              <option value="plaster">Plaster settling · gentle</option>
+              <option value="gentle">Short gentle test</option>
+              <option value="light">Light material settling</option>
+            </select>
+            <p class="help">
+              Presets are examples, not printer-validated settings.
+            </p>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="duration">Run duration</label>
+              <span class="field-value">minutes</span>
+            </div>
+            <div class="duration-control">
+              <input
+                id="duration-slider"
+                type="range"
+                min="1"
+                max="240"
+                step="1"
+                value="10"
+                aria-label="Run duration slider in minutes"
+              />
+              <input
+                id="duration"
+                type="number"
+                min="1"
+                max="240"
+                step="1"
+                value="10"
+                aria-label="Run duration in minutes"
+              />
+            </div>
+            <div class="range-labels">
+              <span>1 min</span><span id="duration-max-label">240 min</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="amplitude">Vibration strength</label>
+              <span class="field-value" id="amplitude-value">±0.6 mm</span>
+            </div>
+            <input
+              id="amplitude"
+              type="range"
+              min="0.1"
+              max="2"
+              step="0.1"
+              value="0.6"
+            />
+            <div class="range-labels">
+              <span>Gentle</span><span>Stronger</span>
+            </div>
+          </div>
+
+          <details class="advanced" id="advanced-settings">
+            <summary>Advanced motion settings</summary>
+            <div class="field-grid">
+              <div class="field">
+                <div class="field-top">
+                  <label for="feedrate">Move speed</label
+                  ><span class="field-value" id="feedrate-value">6,000</span>
+                </div>
+                <input
+                  id="feedrate"
+                  type="range"
+                  min="1200"
+                  max="12000"
+                  step="300"
+                  value="6000"
+                />
+                <div class="range-labels">
+                  <span>1,200</span><span>12,000 mm/min</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-top">
+                  <label for="acceleration">Acceleration</label
+                  ><span class="field-value" id="acceleration-value"
+                    >3,200</span
+                  >
+                </div>
+                <input
+                  id="acceleration"
+                  type="range"
+                  min="500"
+                  max="6000"
+                  step="100"
+                  value="3200"
+                />
+                <div class="range-labels">
+                  <span>500</span><span>6,000 mm/s²</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="pause">Pause between shakes</label>
+                <span class="field-value" id="pause-value">55 ms</span>
+              </div>
+              <input
+                id="pause"
+                type="range"
+                min="0"
+                max="250"
+                step="5"
+                value="55"
+              />
+              <div class="range-labels">
+                <span>0 ms</span><span>250 ms</span>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <aside class="right-column">
+          <section class="card summary-card">
+            <div class="summary-title">
               <h2>Run summary</h2>
-              <p class="section-note">Approximate values from your settings.</p>
+              <span class="badge">Timed run</span>
             </div>
-            <span class="badge">Timed run</span>
-          </div>
-          <div class="stats">
-            <div class="stat"><div class="stat-label">Estimated cycles</div><div class="stat-value" id="cycles">7,595</div></div>
-            <div class="stat"><div class="stat-label">Peak-to-peak</div><div class="stat-value" id="stroke">1.2 mm</div></div>
-            <div class="stat"><div class="stat-label">Nominal frequency</div><div class="stat-value" id="frequency">12.7 Hz</div></div>
-            <div class="stat"><div class="stat-label">Estimated file size</div><div class="stat-value" id="file-size">310 KB</div></div>
-          </div>
-          <p class="summary-foot" id="estimate-note">Runtime estimate includes movement and pause; actual time may vary with the printer's motion planner.</p>
-          <div class="safety">
-            <span aria-hidden="true">ⓘ</span>
-            <span><strong>Check before running.</strong> Remove objects from the bed, verify clearances, and supervise the printer. Start with low amplitude and speed.</span>
-          </div>
-        </section>
-
-        <section class="card health-card" aria-labelledby="health-heading">
-          <div class="health-heading">
-            <div>
-              <h2 id="health-heading">Printer motion guide</h2>
-              <p class="section-note">A heuristic check of the selected settings</p>
+            <p class="runtime">
+              Estimated run time: <strong id="runtime">—</strong>
+            </p>
+            <div class="stats" aria-label="Estimated run details">
+              <div class="stat">
+                <div class="stat-label">Vibration cycles</div>
+                <div class="stat-value" id="cycles">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Bed travel</div>
+                <div class="stat-value" id="stroke">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Nominal frequency</div>
+                <div class="stat-value" id="frequency">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Estimated file size</div>
+                <div class="stat-value" id="file-size">—</div>
+              </div>
             </div>
-            <span class="health-status" id="health-status">Checking</span>
-          </div>
-          <p class="health-copy" id="health-copy" aria-live="polite"></p>
-          <ul class="health-list" id="health-list"></ul>
-          <p class="health-foot">This is not a printer-health monitor or a guarantee against wear. It cannot inspect your machine, material, load, or setup. Start low, supervise, and stop if motion sounds or looks abnormal.</p>
-        </section>
-
-        <section class="card preview-card" aria-labelledby="preview-heading">
-          <div class="preview-head">
-            <div>
-              <h2 id="preview-heading">G-code preview</h2>
-              <p class="section-note">First cycles and safe shutdown sequence</p>
+            <div class="motion-check">
+              <span
+                class="health-status cautious"
+                id="health-status"
+                aria-live="polite"
+                >Gentle starting range</span
+              >
             </div>
-            <span class="badge">.gcode</span>
+            <ul
+              class="health-list"
+              id="health-list"
+              aria-live="polite"
+              hidden
+            ></ul>
+            <div class="safety">
+              <span aria-hidden="true">ⓘ</span>
+              <span
+                ><strong>Supervise the printer.</strong> Clear the bed, check
+                movement, and stop if anything looks or sounds abnormal. This
+                tool cannot verify printer safety.</span
+              >
+            </div>
+          </section>
+
+          <details
+            class="card preview-card preview-details"
+            id="preview-details"
+          >
+            <summary>Show G-code preview</summary>
+            <div class="preview-head">
+              <div>
+                <h2 id="preview-heading">G-code preview</h2>
+                <p class="section-note">Preview the file before downloading.</p>
+              </div>
+              <span class="badge">.gcode</span>
+            </div>
+            <pre class="preview-body" id="preview" aria-live="polite"></pre>
+            <div class="preview-foot">
+              <span>Generated locally in your browser</span>
+            </div>
+          </details>
+
+          <div>
+            <label
+              class="toggle-row"
+              id="high-confirm-row"
+              for="high-confirm"
+              hidden
+            >
+              <input id="high-confirm" type="checkbox" />
+              <span class="toggle-copy">
+                <strong>Confirm high-demand settings</strong>
+                <span
+                  >I have checked the printer's limits and setup, and will
+                  supervise this run.</span
+                >
+              </span>
+            </label>
+            <button type="button" class="download" id="download">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Download G-code
+            </button>
+            <p class="disclaimer">
+              Check printer compatibility before use. Jobs are generated
+              locally.
+            </p>
           </div>
-          <pre class="preview-body" id="preview" aria-live="polite"></pre>
-          <div class="preview-foot"><span>Generated locally in your browser</span><span id="preview-lines">—</span></div>
-        </section>
+        </aside>
+      </div>
+      <p class="footer">
+        Bedshake is an independent utility and is not affiliated with any
+        printer manufacturer.
+      </p>
+    </main>
 
-        <div>
-          <label class="toggle-row" id="high-confirm-row" for="high-confirm" hidden>
-            <input id="high-confirm" type="checkbox">
-            <span class="toggle-copy">
-              <strong>Confirm high-demand settings</strong>
-              <span>I have checked the printer's limits and setup, and will supervise this run.</span>
-            </span>
-          </label>
-          <button type="button" class="download" id="download">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Download vibration G-code
-          </button>
-          <p class="disclaimer">This tool generates motion commands only. Review the file and printer compatibility before use.</p>
-        </div>
-      </aside>
-    </div>
-    <p class="footer">Bedshake is an independent utility and is not affiliated with Bambu Lab.</p>
-  </main>
-
-  <script>
-    (() => {
-      const $ = (id) => document.getElementById(id);
-      const fields = ["amplitude", "feedrate", "acceleration", "pause"];
-      const MAX_CYCLES = 250000;
-      const presets = {
-        plaster: { duration: 5, amplitude: 0.3, feedrate: 2400, acceleration: 1000, pause: 120 },
-        gentle: { duration: 1, amplitude: 0.2, feedrate: 1800, acceleration: 800, pause: 150 },
-        light: { duration: 5, amplitude: 0.4, feedrate: 3000, acceleration: 1200, pause: 100 }
-      };
-      const formatNumber = (value) => Number(value).toLocaleString("en-US");
-
-      function getSettings() {
-        const settings = {
-          duration: Math.min(240, Math.max(1, Number($("duration-number").value) || 1)),
-          amplitude: Number($("amplitude").value),
-          feedrate: Number($("feedrate").value),
-          acceleration: Number($("acceleration").value),
-          pause: Number($("pause").value)
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const fields = ["amplitude", "feedrate", "acceleration", "pause"];
+        const MAX_CYCLES = 250000;
+        const printers = {
+          "a1-mini": {
+            name: "Bambu Lab A1 Mini",
+            filename: "a1mini",
+            centerY: 90,
+            parkZ: 175,
+            supported: true,
+          },
+          a1: {
+            name: "Bambu Lab A1",
+            filename: "a1",
+            centerY: 128,
+            parkZ: 250,
+            supported: true,
+          },
+          p1s: {
+            name: "Bambu Lab P1S",
+            supported: false,
+            reason:
+              "The P1S has a stationary bed, so this bed-vibration tool cannot generate a compatible job for it.",
+          },
+          prusa: {
+            name: "Prusa",
+            supported: false,
+            reason:
+              "Choose an exact Prusa model before a compatible motion profile can be verified.",
+          },
+          "ender-3": {
+            name: "Ender 3",
+            supported: false,
+            reason:
+              "Choose an exact Ender 3 model before a compatible motion profile can be verified.",
+          },
         };
-        const maxDuration = Math.min(240, Math.max(1, Math.floor(MAX_CYCLES * getCycleSeconds(settings) / 60)));
-        settings.duration = Math.min(settings.duration, maxDuration);
-        return settings;
-      }
+        const presets = {
+          plaster: {
+            duration: 5,
+            amplitude: 0.3,
+            feedrate: 2400,
+            acceleration: 1000,
+            pause: 120,
+          },
+          gentle: {
+            duration: 1,
+            amplitude: 0.2,
+            feedrate: 1800,
+            acceleration: 800,
+            pause: 150,
+          },
+          light: {
+            duration: 5,
+            amplitude: 0.4,
+            feedrate: 3000,
+            acceleration: 1200,
+            pause: 100,
+          },
+        };
+        const formatNumber = (value) => Number(value).toLocaleString("en-US");
+        const getPrinter = () => printers[$("printer").value];
 
-      function getCycleSeconds(settings) {
-        const travelSeconds = (4 * settings.amplitude * 60) / settings.feedrate;
-        return travelSeconds + settings.pause / 1000;
-      }
+        function getSettings() {
+          const settings = {
+            duration: Math.min(
+              240,
+              Math.max(1, Number($("duration").value) || 1),
+            ),
+            amplitude: Number($("amplitude").value),
+            feedrate: Number($("feedrate").value),
+            acceleration: Number($("acceleration").value),
+            pause: Number($("pause").value),
+          };
+          const maxDuration = Math.min(
+            240,
+            Math.max(
+              1,
+              Math.floor((MAX_CYCLES * getCycleSeconds(settings)) / 60),
+            ),
+          );
+          settings.duration = Math.min(settings.duration, maxDuration);
+          return settings;
+        }
 
-      function getCycleCount(settings) {
-        const requestedCycles = Math.max(1, Math.floor(settings.duration * 60 / getCycleSeconds(settings)));
-        return Math.min(MAX_CYCLES, requestedCycles);
-      }
+        function getCycleSeconds(settings) {
+          const travelSeconds =
+            (4 * settings.amplitude * 60) / settings.feedrate;
+          return travelSeconds + settings.pause / 1000;
+        }
 
-      function getMotionGuidance(settings, frequency) {
-        const warnings = [];
-        let elevatedCount = 0;
-        let highCount = 0;
+        function getCycleCount(settings) {
+          const requestedCycles = Math.max(
+            1,
+            Math.floor((settings.duration * 60) / getCycleSeconds(settings)),
+          );
+          return Math.min(MAX_CYCLES, requestedCycles);
+        }
 
-        const addFlag = (isElevated, isHigh, message) => {
-          if (isHigh) {
-            highCount++;
-            warnings.push(message);
-          } else if (isElevated) {
-            elevatedCount++;
-            warnings.push(message);
+        function getMotionGuidance(settings, frequency) {
+          const warnings = [];
+          let elevatedCount = 0;
+          let highCount = 0;
+
+          const addFlag = (isElevated, isHigh, message) => {
+            if (isHigh) {
+              highCount++;
+              warnings.push(message);
+            } else if (isElevated) {
+              elevatedCount++;
+              warnings.push(message);
+            }
+          };
+
+          addFlag(
+            settings.amplitude > 0.5,
+            settings.amplitude >= 1.5,
+            `Bed travel is ±${settings.amplitude.toFixed(1)} mm; larger repeated strokes may increase mechanical load.`,
+          );
+          addFlag(
+            settings.feedrate > 4500,
+            settings.feedrate > 9000,
+            `Move speed is ${formatNumber(settings.feedrate)} mm/min; fast reversals can be demanding.`,
+          );
+          addFlag(
+            settings.acceleration > 2500,
+            settings.acceleration > 4500,
+            `Acceleration is ${formatNumber(settings.acceleration)} mm/s²; higher acceleration increases abrupt force changes.`,
+          );
+          addFlag(
+            settings.duration > 15,
+            settings.duration > 60,
+            `Run time is ${settings.duration} minutes; long continuous runs add repeated motion and heat.`,
+          );
+          addFlag(
+            frequency > 20,
+            frequency > 35,
+            `Estimated cycle rate is ${frequency.toFixed(1)} Hz; this is only a rough estimate, not measured motion.`,
+          );
+          addFlag(
+            settings.pause === 0 && frequency > 10,
+            settings.pause === 0 && frequency > 30,
+            "There is no dwell between cycles, so the printer is asked to reverse continuously.",
+          );
+
+          const level =
+            highCount > 0 || elevatedCount >= 4
+              ? "high"
+              : elevatedCount > 0
+                ? "elevated"
+                : "cautious";
+          return { level, warnings };
+        }
+
+        function buildHeader(settings, cycles, printer) {
+          const estimated = (cycles * getCycleSeconds(settings)) / 60;
+          return [
+            "; ================================================",
+            `; BEDSHAKE - ${printer.name} vibration job`,
+            "; Generated locally by Bedshake",
+            "; ================================================",
+            `; Requested duration: ${settings.duration} minute(s)`,
+            `; Estimated duration: ${estimated.toFixed(2)} minute(s)`,
+            `; Estimated vibration cycles: ${cycles}`,
+            `; Bed travel: +/-${settings.amplitude.toFixed(1)} mm (peak-to-peak ${(settings.amplitude * 2).toFixed(1)} mm)`,
+            `; Feedrate: ${settings.feedrate} mm/min`,
+            `; Acceleration: ${settings.acceleration} mm/s^2`,
+            ";",
+            "; Remove anything from the bed and supervise this job.",
+            "; Stop the print at any time to end vibration early.",
+            "; ================================================",
+            "",
+            "; ===== PREPARE ===================================",
+            "M400",
+            "G28",
+            "M400",
+            "G90",
+          ];
+        }
+
+        function buildParking(printer) {
+          return [
+            "; Park near the top-left; keep Y centered for bed vibration travel",
+            `G1 Z${printer.parkZ} F1200`,
+            `G1 X5 Y${printer.centerY} F6000`,
+            "M400",
+          ];
+        }
+
+        function buildEnding() {
+          return [
+            "",
+            "; ===== FINISH ====================================",
+            "M400",
+            "M975 S1",
+            "M204 S6000",
+            "G90",
+            "M400",
+            "; ===== END OF VIBRATION JOB =====================",
+          ];
+        }
+
+        function buildPreview(settings, cycles, printer) {
+          const lines = [
+            ...buildHeader(settings, cycles, printer),
+            ...buildParking(printer),
+            "G91",
+            "M975 S0",
+            `M204 S${settings.acceleration}`,
+            "; ===== VIBRATION (bounded cycle count) ===========",
+            "G1 Y" + settings.amplitude.toFixed(3) + " F" + settings.feedrate,
+            "G1 Y-" +
+              (settings.amplitude * 2).toFixed(3) +
+              " F" +
+              settings.feedrate,
+            "G1 Y" + settings.amplitude.toFixed(3) + " F" + settings.feedrate,
+            settings.pause ? `G4 P${settings.pause}` : "; no dwell",
+            "; ... remaining cycles omitted from preview ...",
+            ...buildEnding(),
+          ];
+          return lines.join("\n");
+        }
+
+        function update() {
+          const settings = getSettings();
+          const printer = getPrinter();
+          const maxDuration = Math.min(
+            240,
+            Math.max(
+              1,
+              Math.floor((MAX_CYCLES * getCycleSeconds(settings)) / 60),
+            ),
+          );
+          const cycles = getCycleCount(settings);
+          const cycleSeconds = getCycleSeconds(settings);
+          const estimatedMinutes = (cycles * cycleSeconds) / 60;
+          const frequency = 1 / cycleSeconds;
+          const estimatedBytes = 760 + cycles * (settings.pause ? 106 : 90);
+          const fileSize = estimatedBytes >= 1024 * 1024
+            ? `${(estimatedBytes / (1024 * 1024)).toFixed(1)} MB`
+            : `${Math.round(estimatedBytes / 1024)} KB`;
+          const guidance = getMotionGuidance(settings, frequency);
+          const download = $("download");
+          const confirmation = $("high-confirm");
+          const profileWarning = $("profile-warning");
+
+          $("duration").max = maxDuration;
+          $("duration").value = settings.duration;
+          $("duration-slider").max = maxDuration;
+          $("duration-slider").value = settings.duration;
+          $("duration-max-label").textContent = `${maxDuration} min`;
+          $("amplitude-value").textContent =
+            `±${settings.amplitude.toFixed(1)} mm`;
+          $("feedrate-value").textContent = formatNumber(settings.feedrate);
+          $("acceleration-value").textContent = formatNumber(
+            settings.acceleration,
+          );
+          $("pause-value").textContent = `${settings.pause} ms`;
+          $("runtime").textContent = printer.supported
+            ? `${estimatedMinutes.toFixed(1)} min`
+            : "Unavailable";
+          $("cycles").textContent = printer.supported
+            ? formatNumber(cycles)
+            : "—";
+          $("stroke").textContent = printer.supported
+            ? `${(settings.amplitude * 2).toFixed(1)} mm`
+            : "—";
+          $("frequency").textContent = printer.supported
+            ? `${frequency.toFixed(1)} Hz`
+            : "—";
+          $("file-size").textContent = printer.supported ? fileSize : "—";
+          $("printer-badge").textContent = printer.supported
+            ? `${printer.name.replace("Bambu Lab ", "")} profile`
+            : "Unsupported profile";
+          $("health-status").textContent = printer.supported
+            ? {
+                cautious: "Gentle starting range",
+                elevated: "Reduce settings",
+                high: "High motion demand",
+              }[guidance.level]
+            : "Printer not supported";
+          $("health-status").className =
+            `health-status ${printer.supported ? guidance.level : "high"}`;
+          $("health-list").replaceChildren(
+            ...guidance.warnings.map((warning) => {
+              const item = document.createElement("li");
+              item.textContent = warning;
+              return item;
+            }),
+          );
+          $("health-list").hidden =
+            !printer.supported || guidance.level === "cautious";
+          $("high-confirm-row").hidden =
+            !printer.supported || guidance.level !== "high";
+          $("advanced-settings").hidden = !printer.supported;
+          $("preview-details").hidden = !printer.supported;
+          profileWarning.hidden = printer.supported;
+          profileWarning.textContent = printer.supported ? "" : printer.reason;
+          document
+            .querySelectorAll(
+              ".form-card select:not(#printer), .form-card input",
+            )
+            .forEach((input) => {
+              input.disabled = !printer.supported;
+            });
+          confirmation.checked = printer.supported && confirmation.checked;
+          download.disabled =
+            !printer.supported ||
+            (guidance.level === "high" && !confirmation.checked);
+          download.setAttribute("aria-disabled", String(download.disabled));
+          if (printer.supported)
+            $("preview").textContent = buildPreview(settings, cycles, printer);
+        }
+
+        function* generateGcode(settings, cycles, printer) {
+          yield* buildHeader(settings, cycles, printer);
+          yield* buildParking(printer);
+          yield "G91";
+          yield "M975 S0";
+          yield `M204 S${settings.acceleration}`;
+          yield "";
+          yield "; ===== VIBRATION =================================";
+          for (let i = 0; i < cycles; i++) {
+            yield `G1 Y${settings.amplitude.toFixed(3)} F${settings.feedrate}`;
+            yield `G1 Y-${(settings.amplitude * 2).toFixed(3)} F${settings.feedrate}`;
+            yield `G1 Y${settings.amplitude.toFixed(3)} F${settings.feedrate}`;
+            if (settings.pause) yield `G4 P${settings.pause}`;
+            if ((i + 1) % 500 === 0) yield `; ${i + 1} / ${cycles} cycles`;
           }
-        };
-
-        addFlag(settings.amplitude > 0.5, settings.amplitude >= 1.5,
-          `Bed travel is ±${settings.amplitude.toFixed(1)} mm; larger repeated strokes may increase mechanical load.`);
-        addFlag(settings.feedrate > 4500, settings.feedrate > 9000,
-          `Move speed is ${formatNumber(settings.feedrate)} mm/min; fast reversals can be demanding.`);
-        addFlag(settings.acceleration > 2500, settings.acceleration > 4500,
-          `Acceleration is ${formatNumber(settings.acceleration)} mm/s²; higher acceleration increases abrupt force changes.`);
-        addFlag(settings.duration > 15, settings.duration > 60,
-          `Run time is ${settings.duration} minutes; long continuous runs add repeated motion and heat.`);
-        addFlag(frequency > 20, frequency > 35,
-          `Estimated cycle rate is ${frequency.toFixed(1)} Hz; this is only a rough estimate, not measured motion.`);
-        addFlag(settings.pause === 0 && frequency > 10, settings.pause === 0 && frequency > 30,
-          "There is no dwell between cycles, so the printer is asked to reverse continuously.");
-
-        const level = highCount > 0 || elevatedCount >= 4 ? "high" : elevatedCount > 0 ? "elevated" : "cautious";
-        const copy = {
-          cautious: "These settings stay within this tool's gentler example bands. That does not mean they are proven safe for your printer or setup.",
-          elevated: "One or more settings are above the tool's gentle starting bands. Consider reducing the motion or time, especially for a first run.",
-          high: "This combination is mechanically demanding by this tool's heuristic. Reduce the settings before generating a job."
-        };
-
-        if (!warnings.length) {
-          warnings.push("For a first try, use a short run, remain with the printer, and increase only one setting at a time.");
+          yield* buildEnding();
         }
 
-        return { level, copy: copy[level], warnings };
-      }
-
-      function buildHeader(settings, cycles) {
-        const estimated = (cycles * getCycleSeconds(settings)) / 60;
-        return [
-          "; ================================================",
-          "; BEDSHAKE - Bambu Lab A1 Mini vibration job",
-          "; Generated locally by Bedshake",
-          "; ================================================",
-          `; Requested duration: ${settings.duration} minute(s)`,
-          `; Estimated duration: ${estimated.toFixed(2)} minute(s)`,
-          `; Estimated vibration cycles: ${cycles}`,
-          `; Bed travel: +/-${settings.amplitude.toFixed(1)} mm (peak-to-peak ${(settings.amplitude * 2).toFixed(1)} mm)`,
-          `; Feedrate: ${settings.feedrate} mm/min`,
-          `; Acceleration: ${settings.acceleration} mm/s^2`,
-          ";",
-          "; Remove anything from the bed and supervise this job.",
-          "; Stop the print at any time to end vibration early.",
-          "; ================================================",
-          "",
-          "; ===== PREPARE ===================================",
-          "M400",
-          "G28",
-          "M400",
-          "G90"
-        ];
-      }
-
-      function buildParking(settings) {
-        return [
-          "; Park near the top-left; keep Y centered for bed vibration travel",
-          "G1 Z175 F1200",
-          "G1 X5 Y90 F6000",
-          "M400"
-        ];
-      }
-
-      function buildEnding() {
-        return [
-          "",
-          "; ===== FINISH ====================================",
-          "M400",
-          "M975 S1",
-          "M204 S6000",
-          "G90",
-          "M400",
-          "; ===== END OF VIBRATION JOB ====================="
-        ];
-      }
-
-      function buildPreview(settings, cycles) {
-        const lines = [
-          ...buildHeader(settings, cycles),
-          ...buildParking(settings),
-          "G91",
-          "M975 S0",
-          `M204 S${settings.acceleration}`,
-          "; ===== VIBRATION (bounded cycle count) ===========",
-          "G1 Y" + settings.amplitude.toFixed(3) + " F" + settings.feedrate,
-          "G1 Y-" + (settings.amplitude * 2).toFixed(3) + " F" + settings.feedrate,
-          "G1 Y" + settings.amplitude.toFixed(3) + " F" + settings.feedrate,
-          settings.pause ? `G4 P${settings.pause}` : "; no dwell",
-          "; ... remaining cycles omitted from preview ...",
-          ...buildEnding()
-        ];
-        return lines.join("\n");
-      }
-
-      function update() {
-        const settings = getSettings();
-        const maxDuration = Math.min(240, Math.max(1, Math.floor(MAX_CYCLES * getCycleSeconds(settings) / 60)));
-        const cycles = getCycleCount(settings);
-        const cycleSeconds = getCycleSeconds(settings);
-        const estimatedMinutes = (cycles * cycleSeconds) / 60;
-        const frequency = 1 / cycleSeconds;
-        const guidance = getMotionGuidance(settings, frequency);
-        const estimatedBytes = 760 + cycles * (settings.pause ? 106 : 90);
-        const size = estimatedBytes >= 1024 * 1024
-          ? `${(estimatedBytes / (1024 * 1024)).toFixed(1)} MB`
-          : `${Math.round(estimatedBytes / 1024)} KB`;
-
-        $("duration").value = settings.duration;
-        $("duration").max = maxDuration;
-        $("duration-value").textContent = `${settings.duration} min`;
-        $("duration-max-label").textContent = maxDuration < 240
-          ? `${maxDuration} min max for these settings`
-          : "4 hours max";
-        $("duration-number").max = maxDuration;
-        $("duration-number").value = settings.duration;
-        $("amplitude-value").textContent = `±${settings.amplitude.toFixed(1)} mm`;
-        $("feedrate-value").textContent = formatNumber(settings.feedrate);
-        $("acceleration-value").textContent = formatNumber(settings.acceleration);
-        $("pause-value").textContent = `${settings.pause} ms`;
-        $("cycles").textContent = formatNumber(cycles);
-        $("stroke").textContent = `${(settings.amplitude * 2).toFixed(1)} mm`;
-        $("frequency").textContent = `${frequency.toFixed(1)} Hz`;
-        $("file-size").textContent = size;
-        $("estimate-note").textContent = maxDuration < 240
-          ? `Estimated runtime: ${estimatedMinutes.toFixed(1)} min. Maximum duration at these settings is ${maxDuration} min to keep the file below ${formatNumber(MAX_CYCLES)} cycles.`
-          : `Estimated runtime: ${estimatedMinutes.toFixed(1)} min. Actual time may vary with the printer's motion planner.`;
-        $("health-status").textContent = {
-          cautious: "Gentler",
-          elevated: "Elevated",
-          high: "High"
-        }[guidance.level];
-        $("health-status").className = `health-status ${guidance.level}`;
-        $("health-copy").textContent = guidance.copy;
-        $("health-list").replaceChildren(...guidance.warnings.map((warning) => {
-          const item = document.createElement("li");
-          item.textContent = warning;
-          return item;
-        }));
-        $("high-confirm-row").hidden = guidance.level !== "high";
-        $("download").disabled = guidance.level === "high" && !$("high-confirm").checked;
-        $("download").setAttribute("aria-disabled", String($("download").disabled));
-        $("preview").textContent = buildPreview(settings, cycles);
-        $("preview-lines").textContent = `~${formatNumber(25 + cycles * (settings.pause ? 4 : 3))} lines`;
-      }
-
-      function* generateGcode(settings, cycles) {
-        yield* buildHeader(settings, cycles);
-        yield* buildParking(settings);
-        yield "G91";
-        yield "M975 S0";
-        yield `M204 S${settings.acceleration}`;
-        yield "";
-        yield "; ===== VIBRATION =================================";
-        for (let i = 0; i < cycles; i++) {
-          yield `G1 Y${settings.amplitude.toFixed(3)} F${settings.feedrate}`;
-          yield `G1 Y-${(settings.amplitude * 2).toFixed(3)} F${settings.feedrate}`;
-          yield `G1 Y${settings.amplitude.toFixed(3)} F${settings.feedrate}`;
-          if (settings.pause) yield `G4 P${settings.pause}`;
-          if ((i + 1) % 500 === 0) yield `; ${i + 1} / ${cycles} cycles`;
+        function markCustom() {
+          $("preset").value = "custom";
+          $("high-confirm").checked = false;
         }
-        yield* buildEnding();
-      }
 
-      function markCustom() {
-        $("preset").value = "custom";
-        $("high-confirm").checked = false;
-      }
-
-      $("preset").addEventListener("change", () => {
-        $("high-confirm").checked = false;
-        const preset = presets[$("preset").value];
-        if (!preset) {
-          update();
-          return;
-        }
-        $("duration-number").value = preset.duration;
-        $("amplitude").value = preset.amplitude;
-        $("feedrate").value = preset.feedrate;
-        $("acceleration").value = preset.acceleration;
-        $("pause").value = preset.pause;
-        update();
-      });
-
-      $("duration").addEventListener("input", () => {
-        markCustom();
-        update();
-      });
-      $("duration-number").addEventListener("input", () => {
-        markCustom();
-        $("duration-number").value = $("duration-number").value.replace(/[^\d]/g, "").slice(0, 3);
-        update();
-      });
-      fields.forEach((id) => $(id).addEventListener("input", () => {
-        markCustom();
-        update();
-      }));
-      $("high-confirm").addEventListener("change", update);
-      document.querySelectorAll(".quick-time").forEach((button) => {
-        button.addEventListener("click", () => {
-          markCustom();
-          $("duration-number").value = button.dataset.minutes;
+        $("preset").addEventListener("change", () => {
+          $("high-confirm").checked = false;
+          const preset = presets[$("preset").value];
+          if (!preset) {
+            update();
+            return;
+          }
+          $("duration").value = preset.duration;
+          $("amplitude").value = preset.amplitude;
+          $("feedrate").value = preset.feedrate;
+          $("acceleration").value = preset.acceleration;
+          $("pause").value = preset.pause;
           update();
         });
-      });
 
-      $("download").addEventListener("click", () => {
-        if ($("download").disabled) return;
-        const settings = getSettings();
-        const cycles = getCycleCount(settings);
-        const chunks = [];
-        let chunk = [];
-        for (const line of generateGcode(settings, cycles)) {
-          chunk.push(line);
-          if (chunk.length >= 1000) {
-            chunks.push(chunk.join("\n") + "\n");
-            chunk = [];
+        $("duration").addEventListener("input", () => {
+          markCustom();
+          $("duration").value = $("duration")
+            .value.replace(/[^\d]/g, "")
+            .slice(0, 3);
+          update();
+        });
+        $("duration-slider").addEventListener("input", () => {
+          markCustom();
+          $("duration").value = $("duration-slider").value;
+          update();
+        });
+        fields.forEach((id) =>
+          $(id).addEventListener("input", () => {
+            markCustom();
+            update();
+          }),
+        );
+        $("printer").addEventListener("change", () => {
+          $("high-confirm").checked = false;
+          update();
+        });
+        $("high-confirm").addEventListener("change", update);
+
+        $("download").addEventListener("click", () => {
+          if ($("download").disabled) return;
+          const settings = getSettings();
+          const printer = getPrinter();
+          const cycles = getCycleCount(settings);
+          const chunks = [];
+          let chunk = [];
+          for (const line of generateGcode(settings, cycles, printer)) {
+            chunk.push(line);
+            if (chunk.length >= 1000) {
+              chunks.push(chunk.join("\n") + "\n");
+              chunk = [];
+            }
           }
-        }
-        if (chunk.length) chunks.push(chunk.join("\n") + "\n");
-        const blob = new Blob(chunks, { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `bedshake-${settings.duration}min-a1mini.gcode`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
+          if (chunk.length) chunks.push(chunk.join("\n") + "\n");
+          const blob = new Blob(chunks, { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `bedshake-${settings.duration}min-${printer.filename}.gcode`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
 
-      update();
-    })();
-  </script>
-</body>
+        update();
+      })();
+    </script>
+  </body>
 </html>
